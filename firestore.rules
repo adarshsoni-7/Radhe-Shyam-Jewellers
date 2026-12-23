@@ -1,0 +1,823 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny all unmatched paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Shared Hardened Primitives
+    // -------------------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isBootstrapAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'laxmigawalani@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin() ||
+        (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalBoundedString(data, key, maxLen) {
+      return !(key in data) || data[key] == null || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isNonNegativeNumber(val) {
+      return (val is int || val is float) && val >= 0;
+    }
+
+    function isPositiveNumber(val) {
+      return (val is int || val is float) && val > 0;
+    }
+
+    function isBoundedInt(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints (Anti-Update-Gap)
+    // -------------------------------------------------------------------------
+    function isValidAdmin(data) {
+      return data.keys().hasAll(['uid', 'email', 'grantedBy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'grantedBy', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        isBoundedString(data.email, 5, 254) &&
+        isBoundedString(data.grantedBy, 3, 254) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+          'id', 'slug', 'name', 'category', 'crystalType', 'price',
+          'currency', 'currencyCode', 'availability', 'maxQuantity',
+          'image', 'imageAlt', 'description', 'isActive', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'slug', 'name', 'category', 'crystalType', 'price',
+          'originalPrice', 'currency', 'currencyCode', 'availability', 'maxQuantity',
+          'image', 'imageAlt', 'description', 'overview', 'isActive', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isBoundedString(data.slug, 2, 160) &&
+        data.slug.matches('^[a-z0-9\\-]+$') &&
+        isBoundedString(data.name, 2, 160) &&
+        isBoundedString(data.category, 2, 80) &&
+        isBoundedString(data.crystalType, 2, 160) &&
+        isPositiveNumber(data.price) &&
+        data.price <= 10000000 &&
+        (!('originalPrice' in data) || data.originalPrice == null || isPositiveNumber(data.originalPrice)) &&
+        isBoundedString(data.currency, 1, 8) &&
+        isBoundedString(data.currencyCode, 3, 8) &&
+        data.availability in ['in-stock', 'low-stock', 'out-of-stock'] &&
+        isBoundedInt(data.maxQuantity, 1, 50) &&
+        isBoundedString(data.image, 1, 500) &&
+        isBoundedString(data.imageAlt, 2, 300) &&
+        isBoundedString(data.description, 4, 1200) &&
+        isOptionalBoundedString(data, 'overview', 2000) &&
+        data.isActive is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidInventory(data) {
+      return data.keys().hasAll([
+          'variantKey', 'productId', 'productName', 'sku',
+          'availableQuantity', 'lowStockThreshold', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'variantKey', 'productId', 'productName', 'sku',
+          'availableQuantity', 'lowStockThreshold', 'lastOrderId',
+          'lastAdjustmentReason', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.variantKey) &&
+        isValidId(data.productId) &&
+        isBoundedString(data.productName, 2, 160) &&
+        isBoundedString(data.sku, 2, 80) &&
+        isBoundedInt(data.availableQuantity, 0, 10000) &&
+        isBoundedInt(data.lowStockThreshold, 0, 1000) &&
+        isOptionalBoundedString(data, 'lastOrderId', 128) &&
+        isOptionalBoundedString(data, 'lastAdjustmentReason', 240) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserProfile(data, expectedUid) {
+      return data.keys().hasAll(['uid', 'email', 'fullName', 'role', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'fullName', 'phone', 'photoUrl', 'role', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.uid == expectedUid &&
+        isBoundedString(data.email, 5, 254) &&
+        isBoundedString(data.fullName, 1, 120) &&
+        isOptionalBoundedString(data, 'phone', 24) &&
+        isOptionalBoundedString(data, 'photoUrl', 500) &&
+        data.role in ['customer', 'admin'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAddress(data, expectedUserId, expectedAddressId) {
+      return data.keys().hasAll([
+          'id', 'userId', 'label', 'fullName', 'mobile', 'pinCode',
+          'houseBuilding', 'streetLocality', 'city', 'state', 'country',
+          'isDefault', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'userId', 'label', 'fullName', 'mobile', 'pinCode',
+          'houseBuilding', 'streetLocality', 'landmark', 'city', 'state', 'country',
+          'isDefault', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.id == expectedAddressId &&
+        isValidId(data.userId) &&
+        data.userId == expectedUserId &&
+        isBoundedString(data.label, 1, 40) &&
+        isBoundedString(data.fullName, 2, 120) &&
+        isBoundedString(data.mobile, 10, 20) &&
+        isBoundedString(data.pinCode, 6, 6) &&
+        data.pinCode.matches('^[1-9][0-9]{5}$') &&
+        isBoundedString(data.houseBuilding, 2, 180) &&
+        isBoundedString(data.streetLocality, 2, 180) &&
+        isOptionalBoundedString(data, 'landmark', 160) &&
+        isBoundedString(data.city, 2, 80) &&
+        isBoundedString(data.state, 2, 80) &&
+        isBoundedString(data.country, 2, 60) &&
+        data.isDefault is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCartItem(data, expectedUserId, expectedLineId) {
+      return data.keys().hasAll([
+          'lineId', 'userId', 'productId', 'productSlug', 'productName',
+          'crystalType', 'productImage', 'selectedVariants', 'unitPrice',
+          'currency', 'quantity', 'maxQuantity', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'lineId', 'userId', 'productId', 'productSlug', 'productName',
+          'crystalType', 'productImage', 'selectedVariants', 'unitPrice',
+          'currency', 'quantity', 'maxQuantity', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.lineId) &&
+        data.lineId == expectedLineId &&
+        isValidId(data.userId) &&
+        data.userId == expectedUserId &&
+        isValidId(data.productId) &&
+        isBoundedString(data.productSlug, 2, 160) &&
+        isBoundedString(data.productName, 2, 160) &&
+        isBoundedString(data.crystalType, 2, 160) &&
+        isBoundedString(data.productImage, 1, 500) &&
+        data.selectedVariants is list &&
+        data.selectedVariants.size() <= 6 &&
+        (data.selectedVariants.size() == 0 || data.selectedVariants[0] is map) &&
+        isPositiveNumber(data.unitPrice) &&
+        data.unitPrice <= 10000000 &&
+        isBoundedString(data.currency, 1, 8) &&
+        isBoundedInt(data.quantity, 1, 20) &&
+        isBoundedInt(data.maxQuantity, 1, 50) &&
+        data.quantity <= data.maxQuantity &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidOrderContact(contact) {
+      return contact is map &&
+        contact.keys().hasAll(['fullName', 'email', 'mobile']) &&
+        contact.keys().hasOnly(['fullName', 'email', 'mobile']) &&
+        isBoundedString(contact.fullName, 2, 120) &&
+        isBoundedString(contact.email, 5, 254) &&
+        isBoundedString(contact.mobile, 10, 20);
+    }
+
+    function isValidOrderAddress(address) {
+      return address is map &&
+        address.keys().hasAll([
+          'fullName', 'mobile', 'pinCode', 'houseBuilding',
+          'streetLocality', 'city', 'state', 'country'
+        ]) &&
+        address.keys().hasOnly([
+          'fullName', 'mobile', 'pinCode', 'houseBuilding',
+          'streetLocality', 'landmark', 'city', 'state', 'country'
+        ]) &&
+        isBoundedString(address.fullName, 2, 120) &&
+        isBoundedString(address.mobile, 10, 20) &&
+        isBoundedString(address.pinCode, 6, 6) &&
+        address.pinCode.matches('^[1-9][0-9]{5}$') &&
+        isBoundedString(address.houseBuilding, 2, 180) &&
+        isBoundedString(address.streetLocality, 2, 180) &&
+        isOptionalBoundedString(address, 'landmark', 160) &&
+        isBoundedString(address.city, 2, 80) &&
+        isBoundedString(address.state, 2, 80) &&
+        isBoundedString(address.country, 2, 60);
+    }
+
+    function isValidOrder(data, expectedOrderId) {
+      return data.keys().hasAll([
+          'orderId', 'orderNumber', 'userId', 'idempotencyKey', 'orderStatus',
+          'paymentStatus', 'paymentMethodId', 'paymentMethodLabel',
+          'shippingMethodId', 'shippingMethodName', 'contact', 'deliveryAddress',
+          'items', 'itemCount', 'subtotal', 'discountAmount', 'shippingAmount',
+          'totalAmount', 'currency', 'deliveryNote', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'orderId', 'orderNumber', 'userId', 'idempotencyKey', 'orderStatus',
+          'paymentStatus', 'paymentMethodId', 'paymentMethodLabel',
+          'shippingMethodId', 'shippingMethodName', 'contact', 'deliveryAddress',
+          'items', 'itemCount', 'subtotal', 'discountAmount', 'couponCode',
+          'shippingAmount', 'taxAmount', 'totalAmount', 'currency',
+          'deliveryNote', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.orderId) &&
+        data.orderId == expectedOrderId &&
+        isBoundedString(data.orderNumber, 4, 64) &&
+        isValidId(data.userId) &&
+        isBoundedString(data.idempotencyKey, 8, 128) &&
+        data.orderStatus in ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled', 'returned'] &&
+        data.paymentStatus in ['pending-gateway', 'cod-confirmed', 'verified', 'refunded'] &&
+        data.paymentMethodId in ['upi', 'credit-card', 'debit-card', 'net-banking', 'cod'] &&
+        isBoundedString(data.paymentMethodLabel, 2, 80) &&
+        data.shippingMethodId in ['standard', 'express'] &&
+        isBoundedString(data.shippingMethodName, 2, 120) &&
+        isValidOrderContact(data.contact) &&
+        isValidOrderAddress(data.deliveryAddress) &&
+        data.items is list &&
+        data.items.size() >= 1 &&
+        data.items.size() <= 20 &&
+        data.items[0] is map &&
+        isBoundedInt(data.itemCount, 1, 100) &&
+        isPositiveNumber(data.subtotal) &&
+        isNonNegativeNumber(data.discountAmount) &&
+        data.discountAmount <= data.subtotal &&
+        isOptionalBoundedString(data, 'couponCode', 40) &&
+        isNonNegativeNumber(data.shippingAmount) &&
+        (!('taxAmount' in data) || data.taxAmount == null || isNonNegativeNumber(data.taxAmount)) &&
+        isPositiveNumber(data.totalAmount) &&
+        data.totalAmount <= 10000000 &&
+        isBoundedString(data.currency, 1, 8) &&
+        isBoundedString(data.deliveryNote, 2, 400) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll([
+          'actorUid', 'actorEmail', 'action', 'targetCollection',
+          'targetId', 'summary', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'actorUid', 'actorEmail', 'action', 'targetCollection',
+          'targetId', 'summary', 'createdAt'
+        ]) &&
+        isValidId(data.actorUid) &&
+        isBoundedString(data.actorEmail, 5, 254) &&
+        isBoundedString(data.action, 2, 80) &&
+        isBoundedString(data.targetCollection, 2, 64) &&
+        isBoundedString(data.targetId, 1, 128) &&
+        isBoundedString(data.summary, 2, 400) &&
+        data.createdAt is timestamp;
+    }
+
+    function isAtomicOrderInventoryDeduction() {
+      return incoming().diff(existing()).affectedKeys().hasOnly(['availableQuantity', 'lastOrderId', 'updatedAt']) &&
+        incoming().variantKey == existing().variantKey &&
+        incoming().productId == existing().productId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().availableQuantity < existing().availableQuantity &&
+        (existing().availableQuantity - incoming().availableQuantity) >= 1 &&
+        (existing().availableQuantity - incoming().availableQuantity) <= 10 &&
+        incoming().availableQuantity >= 0 &&
+        ('lastOrderId' in incoming()) &&
+        isValidId(incoming().lastOrderId) &&
+        existsAfter(/databases/$(database)/documents/orders/$(incoming().lastOrderId)) &&
+        getAfter(/databases/$(database)/documents/orders/$(incoming().lastOrderId)).data.userId == request.auth.uid;
+    }
+
+    function isOptionalRating(data, key) {
+      return !(key in data) || data[key] == null || isBoundedInt(data[key], 1, 5);
+    }
+
+    function isValidSellerResponse(resp) {
+      return resp == null || (
+        resp is map &&
+        resp.keys().hasAll(['responseText', 'authorUid', 'authorName', 'respondedAt', 'updatedAt']) &&
+        resp.keys().hasOnly(['responseText', 'authorUid', 'authorName', 'respondedAt', 'updatedAt']) &&
+        isBoundedString(resp.responseText, 2, 1000) &&
+        isValidId(resp.authorUid) &&
+        isBoundedString(resp.authorName, 2, 120) &&
+        resp.respondedAt is timestamp &&
+        resp.updatedAt is timestamp
+      );
+    }
+
+    function isValidReview(data, expectedReviewId) {
+      return data.keys().hasAll([
+          'id', 'productId', 'productSlug', 'productName', 'productImage',
+          'userId', 'authorName', 'verifiedPurchase', 'overallRating',
+          'title', 'body', 'media', 'reviewStatus', 'featuredOnHome',
+          'helpfulCount', 'reportCount', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'productId', 'productSlug', 'productName', 'productImage',
+          'variantLabel', 'userId', 'authorName', 'orderId', 'verifiedPurchase',
+          'overallRating', 'crystalClarityRating', 'closureRating',
+          'craftsmanshipRating', 'comfortRating', 'valueRating',
+          'title', 'body', 'media', 'reviewStatus', 'moderationReason',
+          'featuredOnHome', 'helpfulCount', 'reportCount', 'sellerResponse',
+          'publishedAt', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.id == expectedReviewId &&
+        isValidId(data.productId) &&
+        isBoundedString(data.productSlug, 2, 160) &&
+        isBoundedString(data.productName, 2, 160) &&
+        isBoundedString(data.productImage, 1, 500) &&
+        isOptionalBoundedString(data, 'variantLabel', 120) &&
+        isValidId(data.userId) &&
+        isBoundedString(data.authorName, 1, 80) &&
+        isOptionalBoundedString(data, 'orderId', 128) &&
+        data.verifiedPurchase is bool &&
+        isBoundedInt(data.overallRating, 1, 5) &&
+        isOptionalRating(data, 'crystalClarityRating') &&
+        isOptionalRating(data, 'closureRating') &&
+        isOptionalRating(data, 'craftsmanshipRating') &&
+        isOptionalRating(data, 'comfortRating') &&
+        isOptionalRating(data, 'valueRating') &&
+        isBoundedString(data.title, 2, 120) &&
+        isBoundedString(data.body, 10, 2000) &&
+        data.media is list &&
+        data.media.size() <= 3 &&
+        (data.media.size() == 0 || data.media[0] is map) &&
+        data.reviewStatus in ['pending', 'published', 'rejected', 'flagged'] &&
+        isOptionalBoundedString(data, 'moderationReason', 300) &&
+        data.featuredOnHome is bool &&
+        isBoundedInt(data.helpfulCount, 0, 100000) &&
+        isBoundedInt(data.reportCount, 0, 100000) &&
+        (!('sellerResponse' in data) || isValidSellerResponse(data.sellerResponse)) &&
+        (!('publishedAt' in data) || data.publishedAt == null || data.publishedAt is timestamp) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isServerVerifiedPurchaseOrder(data) {
+      return data.verifiedPurchase == false || (
+        ('orderId' in data) &&
+        data.orderId is string &&
+        isValidId(data.orderId) &&
+        exists(/databases/$(database)/documents/orders/$(data.orderId)) &&
+        get(/databases/$(database)/documents/orders/$(data.orderId)).data.userId == request.auth.uid &&
+        get(/databases/$(database)/documents/orders/$(data.orderId)).data.orderStatus == 'delivered'
+      );
+    }
+
+    function isValidReviewVote(data, expectedReviewId, expectedVoterUid) {
+      return data.keys().hasAll(['reviewId', 'userId', 'voteType', 'createdAt']) &&
+        data.keys().hasOnly(['reviewId', 'userId', 'voteType', 'createdAt']) &&
+        isValidId(data.reviewId) &&
+        data.reviewId == expectedReviewId &&
+        isValidId(data.userId) &&
+        data.userId == expectedVoterUid &&
+        data.voteType == 'helpful' &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidReviewReport(data, expectedReviewId, expectedReporterUid) {
+      return data.keys().hasAll(['reviewId', 'reportedByUserId', 'reason', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['reviewId', 'reportedByUserId', 'reason', 'status', 'createdAt', 'updatedAt']) &&
+        isValidId(data.reviewId) &&
+        data.reviewId == expectedReviewId &&
+        isValidId(data.reportedByUserId) &&
+        data.reportedByUserId == expectedReporterUid &&
+        isBoundedString(data.reason, 4, 300) &&
+        data.status in ['open', 'reviewed', 'dismissed'] &&
+        data.createdAt is timestamp &&
+        (!('updatedAt' in data) || data.updatedAt == null || data.updatedAt is timestamp);
+    }
+
+    function isValidReviewModeration(data, expectedReviewId) {
+      return data.keys().hasAll([
+          'reviewId', 'moderatorUid', 'moderatorEmail', 'fromStatus', 'toStatus', 'reason', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'reviewId', 'moderatorUid', 'moderatorEmail', 'fromStatus', 'toStatus', 'reason', 'createdAt'
+        ]) &&
+        isValidId(data.reviewId) &&
+        data.reviewId == expectedReviewId &&
+        isValidId(data.moderatorUid) &&
+        isBoundedString(data.moderatorEmail, 5, 254) &&
+        data.fromStatus in ['pending', 'published', 'rejected', 'flagged'] &&
+        data.toStatus in ['pending', 'published', 'rejected', 'flagged'] &&
+        isBoundedString(data.reason, 2, 300) &&
+        data.createdAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // 1. Admins RBAC Registry
+    // -------------------------------------------------------------------------
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isBootstrapAdmin() &&
+        isValidId(adminId) &&
+        isValidAdmin(incoming()) &&
+        incoming().uid == adminId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isBootstrapAdmin() &&
+        isValidId(adminId) &&
+        isValidAdmin(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'grantedBy', 'updatedAt']);
+      allow delete: if isBootstrapAdmin() && isValidId(adminId);
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. Public Crystal Jewelry Catalog
+    // -------------------------------------------------------------------------
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isAdmin() &&
+        isValidId(productId) &&
+        isValidProduct(incoming()) &&
+        incoming().id == productId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(productId) &&
+        isValidProduct(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'name', 'category', 'crystalType', 'price', 'originalPrice',
+          'currency', 'currencyCode', 'availability', 'maxQuantity',
+          'image', 'imageAlt', 'description', 'overview', 'isActive', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. Real-Time Inventory Records
+    // -------------------------------------------------------------------------
+    match /inventory/{variantKey} {
+      allow get: if isValidId(variantKey);
+      allow list: if true;
+      allow create: if isAdmin() &&
+        isValidId(variantKey) &&
+        isValidInventory(incoming()) &&
+        incoming().variantKey == variantKey &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(variantKey) &&
+        isValidInventory(incoming()) &&
+        incoming().variantKey == existing().variantKey &&
+        incoming().productId == existing().productId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'productName', 'sku', 'availableQuantity', 'lowStockThreshold',
+              'lastOrderId', 'lastAdjustmentReason', 'updatedAt'
+            ])
+          ) ||
+          isAtomicOrderInventoryDeduction()
+        );
+      allow delete: if isAdmin() && isValidId(variantKey);
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. Strictly Isolated Customer Profiles (PII)
+    // -------------------------------------------------------------------------
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          (isVerifiedOwner(userId) && incoming().role == 'customer' && incoming().email.lower() == request.auth.token.email.lower()) ||
+          isAdmin()
+        );
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (
+            isVerifiedOwner(userId) &&
+            incoming().role == existing().role &&
+            incoming().email == existing().email &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'phone', 'photoUrl', 'updatedAt'])
+          ) ||
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'phone', 'photoUrl', 'role', 'updatedAt'])
+          )
+        );
+      allow delete: if false;
+
+      // 4a. Customer Saved Delivery Addresses (Master Gate + Owner Only)
+      match /addresses/{addressId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(addressId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (isOwner(userId) || isAdmin());
+        allow create: if isVerifiedUser() &&
+          isValidId(userId) &&
+          isValidId(addressId) &&
+          isValidAddress(incoming(), userId, addressId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          (isVerifiedOwner(userId) || isAdmin()) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isVerifiedUser() &&
+          isValidId(userId) &&
+          isValidId(addressId) &&
+          isValidAddress(incoming(), userId, addressId) &&
+          incoming().id == existing().id &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (isVerifiedOwner(userId) || isAdmin()) &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'label', 'fullName', 'mobile', 'pinCode', 'houseBuilding',
+            'streetLocality', 'landmark', 'city', 'state', 'country',
+            'isDefault', 'updatedAt'
+          ]);
+        allow delete: if isVerifiedUser() &&
+          isValidId(userId) &&
+          isValidId(addressId) &&
+          (isVerifiedOwner(userId) || isAdmin()) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+      }
+
+      // 4b. Authenticated Customer Persistent Cart (Master Gate + Owner Only)
+      match /cart/{lineId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(lineId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (isOwner(userId) || isAdmin());
+        allow create: if isVerifiedUser() &&
+          isValidId(userId) &&
+          isValidId(lineId) &&
+          isValidCartItem(incoming(), userId, lineId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          (isVerifiedOwner(userId) || isAdmin()) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isVerifiedUser() &&
+          isValidId(userId) &&
+          isValidId(lineId) &&
+          isValidCartItem(incoming(), userId, lineId) &&
+          incoming().lineId == existing().lineId &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (isVerifiedOwner(userId) || isAdmin()) &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'selectedVariants', 'unitPrice', 'quantity', 'maxQuantity', 'updatedAt'
+          ]);
+        allow delete: if isVerifiedUser() &&
+          isValidId(userId) &&
+          isValidId(lineId) &&
+          (isVerifiedOwner(userId) || isAdmin()) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. Verified Customer Orders (Scoped List + Terminal State Lock)
+    // -------------------------------------------------------------------------
+    match /orders/{orderId} {
+      allow get: if isSignedIn() && isValidId(orderId) && resource != null && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser() &&
+        isValidId(orderId) &&
+        isValidOrder(incoming(), orderId) &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          (incoming().paymentMethodId == 'cod' && incoming().orderStatus == 'confirmed' && incoming().paymentStatus == 'cod-confirmed') ||
+          (incoming().paymentMethodId != 'cod' && incoming().orderStatus == 'pending' && incoming().paymentStatus == 'pending-gateway')
+        ) &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid));
+      allow update: if isVerifiedUser() &&
+        isValidId(orderId) &&
+        isValidOrder(incoming(), orderId) &&
+        incoming().orderId == existing().orderId &&
+        incoming().orderNumber == existing().orderNumber &&
+        incoming().userId == existing().userId &&
+        incoming().idempotencyKey == existing().idempotencyKey &&
+        incoming().items == existing().items &&
+        incoming().subtotal == existing().subtotal &&
+        incoming().totalAmount == existing().totalAmount &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          // Action 1: Admin Order Lifecycle Fulfillment
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['orderStatus', 'paymentStatus', 'deliveryNote', 'updatedAt'])
+          ) ||
+          // Action 2: Customer Self-Cancellation While Order Is Pending (Locked Once Terminal)
+          (
+            isVerifiedOwner(existing().userId) &&
+            !(existing().orderStatus in ['delivered', 'cancelled', 'returned']) &&
+            existing().orderStatus == 'pending' &&
+            incoming().orderStatus == 'cancelled' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['orderStatus', 'updatedAt'])
+          )
+        );
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. Immutable Security & Operational Audit Logs
+    // -------------------------------------------------------------------------
+    match /auditLogs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(logId) &&
+        isValidAuditLog(incoming()) &&
+        incoming().actorUid == request.auth.uid &&
+        incoming().actorEmail.lower() == request.auth.token.email.lower() &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. Customer Product Reviews, Votes, Reports & Moderation History (Phase 7)
+    // -------------------------------------------------------------------------
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId) && resource != null && (
+        existing().reviewStatus == 'published' ||
+        (isSignedIn() && existing().userId == request.auth.uid) ||
+        isAdmin()
+      );
+      allow list: if resource.data.reviewStatus == 'published' ||
+        (isSignedIn() && resource.data.userId == request.auth.uid) ||
+        isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(reviewId) &&
+        isValidReview(incoming(), reviewId) &&
+        incoming().userId == request.auth.uid &&
+        incoming().helpfulCount == 0 &&
+        incoming().reportCount == 0 &&
+        incoming().featuredOnHome == false &&
+        (!('sellerResponse' in incoming()) || incoming().sellerResponse == null) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        isServerVerifiedPurchaseOrder(incoming()) && (
+          (incoming().verifiedPurchase == true && incoming().reviewStatus == 'published' && incoming().publishedAt == request.time) ||
+          (incoming().verifiedPurchase == false && incoming().reviewStatus == 'pending' && (!('publishedAt' in incoming()) || incoming().publishedAt == null))
+        );
+      allow update: if isVerifiedUser() &&
+        isValidId(reviewId) &&
+        isValidReview(incoming(), reviewId) &&
+        incoming().id == existing().id &&
+        incoming().productId == existing().productId &&
+        incoming().userId == existing().userId &&
+        incoming().verifiedPurchase == existing().verifiedPurchase &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          // Action 1: Author edits own review content/ratings
+          (
+            isVerifiedOwner(existing().userId) &&
+            incoming().helpfulCount == existing().helpfulCount &&
+            incoming().reportCount == existing().reportCount &&
+            incoming().reviewStatus == existing().reviewStatus &&
+            incoming().featuredOnHome == existing().featuredOnHome &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'overallRating', 'crystalClarityRating', 'closureRating',
+              'craftsmanshipRating', 'comfortRating', 'valueRating',
+              'title', 'body', 'media', 'updatedAt'
+            ])
+          ) ||
+          // Action 2: Verified Admin moderates status, editorial feature flag, or official brand response
+          (
+            isAdmin() &&
+            incoming().overallRating == existing().overallRating &&
+            incoming().title == existing().title &&
+            incoming().body == existing().body &&
+            incoming().helpfulCount == existing().helpfulCount &&
+            incoming().reportCount == existing().reportCount &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'reviewStatus', 'moderationReason', 'featuredOnHome',
+              'sellerResponse', 'publishedAt', 'updatedAt'
+            ])
+          ) ||
+          // Action 3: Atomic single helpful vote per authenticated user
+          (
+            existing().reviewStatus == 'published' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['helpfulCount', 'updatedAt']) &&
+            incoming().helpfulCount == existing().helpfulCount + 1 &&
+            !exists(/databases/$(database)/documents/reviews/$(reviewId)/votes/$(request.auth.uid)) &&
+            existsAfter(/databases/$(database)/documents/reviews/$(reviewId)/votes/$(request.auth.uid))
+          ) ||
+          // Action 4: Atomic single review report per authenticated user
+          (
+            existing().reviewStatus == 'published' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['reportCount', 'updatedAt']) &&
+            incoming().reportCount == existing().reportCount + 1 &&
+            !exists(/databases/$(database)/documents/reviews/$(reviewId)/reports/$(request.auth.uid)) &&
+            existsAfter(/databases/$(database)/documents/reviews/$(reviewId)/reports/$(request.auth.uid))
+          )
+        );
+      allow delete: if isVerifiedUser() &&
+        isValidId(reviewId) &&
+        resource != null &&
+        (isVerifiedOwner(existing().userId) || isAdmin());
+
+      match /votes/{voterUid} {
+        allow get: if isSignedIn() && isValidId(reviewId) && isValidId(voterUid) && (request.auth.uid == voterUid || isAdmin());
+        allow list: if isAdmin();
+        allow create: if isVerifiedOwner(voterUid) &&
+          isValidId(reviewId) &&
+          isValidId(voterUid) &&
+          isValidReviewVote(incoming(), reviewId, voterUid) &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/reviews/$(reviewId));
+        allow update: if false;
+        allow delete: if false;
+      }
+
+      match /reports/{reporterUid} {
+        allow get: if isSignedIn() && isValidId(reviewId) && isValidId(reporterUid) && (request.auth.uid == reporterUid || isAdmin());
+        allow list: if isAdmin();
+        allow create: if isVerifiedOwner(reporterUid) &&
+          isValidId(reviewId) &&
+          isValidId(reporterUid) &&
+          isValidReviewReport(incoming(), reviewId, reporterUid) &&
+          incoming().status == 'open' &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/reviews/$(reviewId));
+        allow update: if isAdmin() &&
+          isValidId(reviewId) &&
+          isValidId(reporterUid) &&
+          isValidReviewReport(incoming(), reviewId, reporterUid) &&
+          incoming().reviewId == existing().reviewId &&
+          incoming().reportedByUserId == existing().reportedByUserId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+        allow delete: if false;
+      }
+
+      match /moderationHistory/{entryId} {
+        allow get: if isValidId(reviewId) && isValidId(entryId) && isAdmin();
+        allow list: if isAdmin();
+        allow create: if isAdmin() &&
+          isValidId(reviewId) &&
+          isValidId(entryId) &&
+          isValidReviewModeration(incoming(), reviewId) &&
+          incoming().moderatorUid == request.auth.uid &&
+          incoming().moderatorEmail.lower() == request.auth.token.email.lower() &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/reviews/$(reviewId));
+        allow update: if false;
+        allow delete: if false;
+      }
+    }
+  }
+}

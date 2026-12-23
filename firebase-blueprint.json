@@ -1,0 +1,848 @@
+{
+  "entities": {
+    "ProductRecord": {
+      "title": "ProductRecord",
+      "description": "Persistent storefront crystal jewelry catalog record managed by verified atelier administrators.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "slug": {
+          "type": "string",
+          "maxLength": 160,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "crystalType": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "price": {
+          "type": "number"
+        },
+        "originalPrice": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string",
+          "maxLength": 8
+        },
+        "currencyCode": {
+          "type": "string",
+          "maxLength": 8
+        },
+        "availability": {
+          "type": "string",
+          "enum": ["in-stock", "low-stock", "out-of-stock"]
+        },
+        "maxQuantity": {
+          "type": "integer"
+        },
+        "image": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "imageAlt": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "overview": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "slug",
+        "name",
+        "category",
+        "crystalType",
+        "price",
+        "currency",
+        "currencyCode",
+        "availability",
+        "maxQuantity",
+        "image",
+        "imageAlt",
+        "description",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "InventoryRecord": {
+      "title": "InventoryRecord",
+      "description": "Real-time stock availability per product or variant SKU with atomic order-linked deduction.",
+      "type": "object",
+      "properties": {
+        "variantKey": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "productId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "productName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "sku": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "availableQuantity": {
+          "type": "integer"
+        },
+        "lowStockThreshold": {
+          "type": "integer"
+        },
+        "lastOrderId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "lastAdjustmentReason": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "variantKey",
+        "productId",
+        "productName",
+        "sku",
+        "availableQuantity",
+        "lowStockThreshold",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Strictly isolated customer account profile containing PII accessible only by the owner or verified admins.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "role": {
+          "type": "string",
+          "enum": ["customer", "admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "fullName", "role", "createdAt", "updatedAt"]
+    },
+    "SavedAddress": {
+      "title": "SavedAddress",
+      "description": "Customer saved Indian delivery address stored under the customer profile.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "mobile": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 20
+        },
+        "pinCode": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{5}$",
+          "maxLength": 6
+        },
+        "houseBuilding": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 180
+        },
+        "streetLocality": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 180
+        },
+        "landmark": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "state": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "country": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "isDefault": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "label",
+        "fullName",
+        "mobile",
+        "pinCode",
+        "houseBuilding",
+        "streetLocality",
+        "city",
+        "state",
+        "country",
+        "isDefault",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CartItemRecord": {
+      "title": "CartItemRecord",
+      "description": "Authenticated customer persistent shopping cart line item.",
+      "type": "object",
+      "properties": {
+        "lineId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "productId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "productSlug": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "productName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "crystalType": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "productImage": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "selectedVariants": {
+          "type": "array"
+        },
+        "unitPrice": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string",
+          "maxLength": 8
+        },
+        "quantity": {
+          "type": "integer"
+        },
+        "maxQuantity": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "lineId",
+        "userId",
+        "productId",
+        "productSlug",
+        "productName",
+        "crystalType",
+        "productImage",
+        "selectedVariants",
+        "unitPrice",
+        "currency",
+        "quantity",
+        "maxQuantity",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderRecord": {
+      "title": "OrderRecord",
+      "description": "Persisted customer order with immutable purchase-time pricing, item, and delivery snapshots.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "orderNumber": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "orderStatus": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled", "returned"]
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["pending-gateway", "cod-confirmed", "verified", "refunded"]
+        },
+        "paymentMethodId": {
+          "type": "string",
+          "enum": ["upi", "credit-card", "debit-card", "net-banking", "cod"]
+        },
+        "paymentMethodLabel": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "shippingMethodId": {
+          "type": "string",
+          "enum": ["standard", "express"]
+        },
+        "shippingMethodName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "contact": {
+          "type": "object"
+        },
+        "deliveryAddress": {
+          "type": "object"
+        },
+        "items": {
+          "type": "array"
+        },
+        "itemCount": {
+          "type": "integer"
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "discountAmount": {
+          "type": "number"
+        },
+        "couponCode": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "shippingAmount": {
+          "type": "number"
+        },
+        "taxAmount": {
+          "type": "number"
+        },
+        "totalAmount": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string",
+          "maxLength": 8
+        },
+        "deliveryNote": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderId",
+        "orderNumber",
+        "userId",
+        "idempotencyKey",
+        "orderStatus",
+        "paymentStatus",
+        "paymentMethodId",
+        "paymentMethodLabel",
+        "shippingMethodId",
+        "shippingMethodName",
+        "contact",
+        "deliveryAddress",
+        "items",
+        "itemCount",
+        "subtotal",
+        "discountAmount",
+        "shippingAmount",
+        "totalAmount",
+        "currency",
+        "deliveryNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AuditLogRecord": {
+      "title": "AuditLogRecord",
+      "description": "Append-only operational and security audit event log readable exclusively by verified administrators.",
+      "type": "object",
+      "properties": {
+        "actorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "action": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "targetCollection": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "targetId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "actorUid",
+        "actorEmail",
+        "action",
+        "targetCollection",
+        "targetId",
+        "summary",
+        "createdAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted RBAC administrator registry document managed by the bootstrapped storefront owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "grantedBy": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "grantedBy", "createdAt", "updatedAt"]
+    },
+    "ReviewRecord": {
+      "title": "ReviewRecord",
+      "description": "Customer product review with server-verified purchase linkage, optional detailed category ratings, validated customer media, helpfulness/report counters, and optional official brand response.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "productId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "productSlug": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "productName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "productImage": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "variantLabel": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "orderId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "verifiedPurchase": {
+          "type": "boolean"
+        },
+        "overallRating": {
+          "type": "integer"
+        },
+        "crystalClarityRating": {
+          "type": "integer"
+        },
+        "closureRating": {
+          "type": "integer"
+        },
+        "craftsmanshipRating": {
+          "type": "integer"
+        },
+        "comfortRating": {
+          "type": "integer"
+        },
+        "valueRating": {
+          "type": "integer"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "body": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000
+        },
+        "media": {
+          "type": "array"
+        },
+        "reviewStatus": {
+          "type": "string",
+          "enum": ["pending", "published", "rejected", "flagged"]
+        },
+        "moderationReason": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "featuredOnHome": {
+          "type": "boolean"
+        },
+        "helpfulCount": {
+          "type": "integer"
+        },
+        "reportCount": {
+          "type": "integer"
+        },
+        "sellerResponse": {
+          "type": "object"
+        },
+        "publishedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "productId",
+        "productSlug",
+        "productName",
+        "productImage",
+        "userId",
+        "authorName",
+        "verifiedPurchase",
+        "overallRating",
+        "title",
+        "body",
+        "media",
+        "reviewStatus",
+        "featuredOnHome",
+        "helpfulCount",
+        "reportCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ReviewVoteRecord": {
+      "title": "ReviewVoteRecord",
+      "description": "Immutable per-user helpfulness vote preventing duplicate helpful votes on a review.",
+      "type": "object",
+      "properties": {
+        "reviewId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "voteType": {
+          "type": "string",
+          "enum": ["helpful"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["reviewId", "userId", "voteType", "createdAt"]
+    },
+    "ReviewReportRecord": {
+      "title": "ReviewReportRecord",
+      "description": "Customer or moderator review abuse/spam report record.",
+      "type": "object",
+      "properties": {
+        "reviewId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reportedByUserId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 300
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "reviewed", "dismissed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["reviewId", "reportedByUserId", "reason", "status", "createdAt"]
+    },
+    "ReviewModerationRecord": {
+      "title": "ReviewModerationRecord",
+      "description": "Append-only moderation action history for a customer review.",
+      "type": "object",
+      "properties": {
+        "reviewId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "moderatorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "moderatorEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "fromStatus": {
+          "type": "string",
+          "enum": ["pending", "published", "rejected", "flagged"]
+        },
+        "toStatus": {
+          "type": "string",
+          "enum": ["pending", "published", "rejected", "flagged"]
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["reviewId", "moderatorUid", "moderatorEmail", "fromStatus", "toStatus", "reason", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/ProductRecord" },
+      "description": "Publicly readable crystal jewelry catalog managed by verified admins."
+    },
+    "/inventory/{variantKey}": {
+      "schema": { "$ref": "#/entities/InventoryRecord" },
+      "description": "Publicly readable stock availability with admin controls and atomic order-linked stock deduction."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Strictly private customer profile containing PII accessible only by the profile owner or verified admins."
+    },
+    "/users/{userId}/addresses/{addressId}": {
+      "schema": { "$ref": "#/entities/SavedAddress" },
+      "description": "Customer saved Indian delivery addresses scoped to the authenticated owner."
+    },
+    "/users/{userId}/cart/{lineId}": {
+      "schema": { "$ref": "#/entities/CartItemRecord" },
+      "description": "Persistent shopping cart line items for authenticated customers."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderRecord" },
+      "description": "Customer orders with purchase-time snapshots, scoped list queries, and terminal state locking."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLogRecord" },
+      "description": "Immutable append-only operational and security audit log restricted to admin inspection."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted administrator access registry."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/ReviewRecord" },
+      "description": "Publicly readable published product reviews with server-verified purchase linkage, author-only edits, and admin moderation."
+    },
+    "/reviews/{reviewId}/votes/{voterUid}": {
+      "schema": { "$ref": "#/entities/ReviewVoteRecord" },
+      "description": "One-per-user immutable helpfulness vote records."
+    },
+    "/reviews/{reviewId}/reports/{reporterUid}": {
+      "schema": { "$ref": "#/entities/ReviewReportRecord" },
+      "description": "One-per-user review moderation report records."
+    },
+    "/reviews/{reviewId}/moderationHistory/{entryId}": {
+      "schema": { "$ref": "#/entities/ReviewModerationRecord" },
+      "description": "Append-only admin moderation history for customer reviews."
+    }
+  }
+}

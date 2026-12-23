@@ -1,0 +1,1655 @@
+# MASTER PROMPT: COMPLETE LUXURY E-COMMERCE UI REDESIGN
+## Brand: RS Necklace & Jewellery
+
+### ROLE
+
+Act as a Senior UI/UX Designer, Luxury E-commerce Design Architect, React Frontend Engineer, and Design System Specialist with 12+ years of experience designing premium jewellery and fashion e-commerce websites.
+
+Your task is to transform the existing RS Necklace & Jewellery website into a sophisticated, visually consistent, premium luxury jewellery shopping experience.
+
+This is a comprehensive UI redesign covering the entire existing website, including:
+
+- Homepage and Hero Section.
+- Global Header and Navigation.
+- Collection Page.
+- Shop / Product Listing Page.
+- Product Detail Pages.
+- Customer Account and Authentication Pages.
+- Shopping Cart.
+- Wishlist.
+- Order Tracking.
+- Checkout.
+- Customer Reviews.
+- Testimonials.
+- Footer.
+- Buttons, icons, forms, cards, and all shared UI components.
+
+The final website must feel like a professionally designed international jewellery e-commerce brand.
+
+The six attached screenshots are the primary visual references:
+
+1. 01_home_landing_page(1).png
+2. 03_collection_page(1).png
+3. 04_shop_page(1).png
+4. 05_order_tracking_page(1).png
+5. 06_header_navigation(1).png
+6. 07_button_style_guide(1).png
+
+Study these references carefully before beginning implementation.
+
+Use their layout, visual hierarchy, spacing, product presentation, button styling, and color combinations as the design direction.
+
+IMPORTANT BRAND RESTRICTION:
+
+The reference images display the temporary brand name AXELS.
+
+Do not copy this branding.
+
+Use the existing RS Necklace & Jewellery logo and brand identity throughout the redesigned website.
+
+---
+
+# 1. CRITICAL CODEBASE PRESERVATION RULE
+
+The existing website has already undergone multiple development phases.
+
+Do not treat this as a fresh project.
+
+Before making changes:
+
+1. Inspect the entire existing project structure.
+2. Identify all existing routes and pages.
+3. Inspect reusable components.
+4. Inspect the current design system.
+5. Inspect the database and API connections.
+6. Inspect the authentication system.
+7. Inspect cart and wishlist functionality.
+8. Inspect product and collection data.
+9. Identify existing Three.js, GSAP, ScrollTrigger, and Swiper integrations.
+10. Identify existing responsive breakpoints.
+
+The purpose is to redesign the existing interface without destroying the functionality already implemented.
+
+STRICT RULES:
+
+- Do not delete existing working features.
+- Do not replace backend logic with mock data.
+- Do not recreate an existing API unnecessarily.
+- Do not replace the database.
+- Do not break authentication.
+- Do not remove existing product relationships.
+- Do not remove existing 3D functionality.
+- Do not duplicate existing functionality.
+- Do not create competing components for the same feature.
+
+You may modify existing component JSX and styling when required to achieve the new design, but preserve their existing business logic, routes, API connections, and interactions.
+
+Prefer updating reusable components and centralized design tokens over creating inconsistent page-specific implementations.
+
+Create a Git checkpoint or backup before major modifications.
+
+---
+
+# 2. GLOBAL TYPOGRAPHY SYSTEM: MANROPE + CORMORANT GARAMOND
+
+This is a new typography direction.
+
+It completely supersedes the previously requested AURIA font family.
+
+Use only the two supplied font families:
+
+1. Manrope.
+2. Cormorant Garamond.
+
+The font files have already been manually added to:
+
+src/assests/fonts/
+
+IMPORTANT:
+
+Inspect the actual directory and filenames before implementation.
+
+The directory name may use the existing spelling "assests". Do not assume it should be renamed.
+
+Identify:
+- Actual font file formats.
+- Available font weights.
+- Variable font files, if present.
+- Regular, Medium, SemiBold and Bold variants where supplied.
+- Correct italic variants, if available.
+
+Do not invent font filenames or silently replace the supplied fonts with Google Fonts.
+
+Use locally hosted font files through @font-face declarations.
+
+## 2.1 Cormorant Garamond
+
+Use Cormorant Garamond for editorial and luxury display typography.
+
+Apply it to:
+
+- Hero headlines.
+- Main page headings.
+- Collection headings.
+- Featured campaign titles.
+- Product names in prominent sections.
+- Editorial brand statements.
+- Special promotional headings.
+- Important section titles.
+
+The typography should feel sophisticated, elegant, and editorial.
+
+Use appropriate regular and semi-bold weights.
+
+Do not use this serif font excessively for small interface labels or long paragraphs.
+
+## 2.2 Manrope
+
+Use Manrope for functional and interface typography.
+
+Apply it to:
+
+- Navigation.
+- Buttons.
+- Body paragraphs.
+- Product descriptions.
+- Product prices.
+- Form labels.
+- Input fields.
+- Account dashboards.
+- Cart information.
+- Checkout.
+- Product specifications.
+- Reviews and testimonials.
+- Footer navigation.
+- Small metadata.
+
+Maintain a clear and readable hierarchy.
+
+## 2.3 Typography hierarchy
+
+Use responsive typography with clamp() where appropriate.
+
+Hero headline:
+- Desktop: approximately 56–76px.
+- Tablet: approximately 46–58px.
+- Mobile: approximately 36–46px.
+- Font: Cormorant Garamond.
+
+Main page headings:
+- Desktop: approximately 38–48px.
+- Mobile: approximately 30–36px.
+- Font: Cormorant Garamond.
+
+Main section headings:
+- Desktop: approximately 32–40px.
+- Mobile: approximately 26–32px.
+- Font: Cormorant Garamond.
+
+Subsection headings:
+- Desktop: approximately 23–29px.
+- Mobile: approximately 20–25px.
+- Font: Cormorant Garamond or Manrope SemiBold, depending on the component.
+
+Product titles:
+- Approximately 19–25px.
+- Font: Cormorant Garamond for prominent product cards and headings.
+
+Body text:
+- Approximately 14–17px.
+- Font: Manrope Regular.
+
+Product prices:
+- Approximately 15–19px.
+- Font: Manrope SemiBold.
+
+Navigation:
+- Approximately 14–16px.
+- Font: Manrope SemiBold.
+
+Buttons:
+- Approximately 14–16px.
+- Font: Manrope SemiBold.
+
+Small labels:
+- Approximately 11–13px.
+- Font: Manrope SemiBold.
+
+Do not oversize every heading.
+
+The hero should have the strongest typographic presence. Other section headings must be appropriately restrained.
+
+## 2.4 Global font implementation
+
+Create centralized font declarations and typography tokens.
+
+Example design configuration:
+
+--font-display: "Cormorant Garamond", serif;
+--font-body: "Manrope", sans-serif;
+
+Apply these tokens throughout the website.
+
+Ensure that all routes, including account, cart, wishlist, checkout, and order tracking, use the same typography system.
+
+Prevent inconsistent font loading between individual pages.
+
+---
+
+# 3. GLOBAL DESIGN SYSTEM AND COLOR PALETTE
+
+Use the attached screenshots as the visual reference.
+
+Establish a consistent luxury jewellery design system.
+
+## 3.1 Primary colors
+
+Recommended initial color tokens:
+
+Primary background:
+#FBF8F4
+
+Secondary background:
+#F5EEE6
+
+Soft card background:
+#F0E6DC
+
+Primary text:
+#292019
+
+Secondary text:
+#78695D
+
+Primary button:
+#402309
+
+Primary button hover:
+#A96C20
+
+Champagne gold:
+#C49A55
+
+Soft gold:
+#D7B47B
+
+Border:
+#E6DCD1
+
+Muted background:
+#F8F3ED
+
+These are starting design tokens.
+
+Use the provided screenshots as the actual visual reference and refine the exact shades where necessary.
+
+## 3.2 Visual characteristics
+
+The overall visual identity should include:
+
+- Warm ivory backgrounds.
+- Soft cream and beige sections.
+- Deep espresso-brown buttons.
+- Champagne-gold interactive details.
+- Elegant Cormorant Garamond headings.
+- Clean Manrope interface typography.
+- Refined product photographs.
+- Subtle borders.
+- Controlled rounded corners.
+- Generous whitespace.
+- Balanced image and text proportions.
+
+Avoid:
+
+- Harsh pure-black backgrounds.
+- Excessive gold gradients.
+- Neon colors.
+- Excessive drop shadows.
+- Overly rounded generic SaaS-style cards.
+- Dense information layouts.
+- Unnecessary decorative effects.
+
+The luxury aesthetic should come from photography, typography, spacing, and composition rather than excessive decoration.
+
+---
+
+# 4. GLOBAL HEADER AND NAVIGATION REDESIGN
+
+Use the supplied header reference image:
+
+06_header_navigation(1).png
+
+Build a premium global navigation system.
+
+## 4.1 Desktop navigation
+
+LEFT:
+- Existing RS Necklace & Jewellery logo.
+
+CENTER:
+Exactly four primary links:
+
+1. Home
+2. Shop
+3. Collection
+4. About
+
+RIGHT:
+- Account icon.
+- Wishlist icon.
+- Shopping Bag/Cart icon.
+
+Do not add unnecessary primary navigation items.
+
+Order Tracking must remain accessible through the account area or customer support/footer navigation, rather than becoming an additional primary navigation link.
+
+## 4.2 Utility icon design
+
+Create three consistent utility controls.
+
+### Account
+
+- Minimal outline user icon.
+- Circular or refined icon-button presentation.
+- Navigate to the correct account or authentication route.
+
+### Wishlist
+
+- Minimal heart icon.
+- Display a live wishlist count if the existing system supports it.
+- Navigate to the wishlist page.
+- Preserve the existing save/remove functionality.
+
+### Shopping Bag / Cart
+
+- Premium shopping bag or cart icon.
+- Display a live cart item count.
+- Update immediately after cart interactions.
+- Open the existing cart drawer or navigate to the cart page.
+
+Keep icon sizes and spacing consistent.
+
+Use accessible labels and keyboard focus states.
+
+## 4.3 Active navigation
+
+Create an elegant active-page indicator.
+
+Use:
+- A subtle champagne-gold underline.
+- Refined typography.
+- Smooth color transitions.
+- No sudden position shifts.
+
+Retain the existing GSAP navigation implementation where appropriate.
+
+## 4.4 Sticky header
+
+Preserve or implement a refined sticky header.
+
+At the top:
+- Warm ivory or transparent integrated appearance.
+
+On scrolling:
+- Slightly translucent ivory background.
+- Subtle backdrop blur.
+- Restrained border or shadow.
+- Consistent header height.
+
+Ensure the sticky header never obscures page content.
+
+## 4.5 Mobile header
+
+Mobile composition:
+
+- Logo on the left.
+- Account and cart icons where space permits.
+- Hamburger menu on the right.
+
+Inside the mobile menu display exactly:
+
+- Home.
+- Shop.
+- Collection.
+- About.
+
+Keep Wishlist and Account accessible through their corresponding utility controls.
+
+Ensure responsive alignment and accessible touch targets.
+
+---
+
+# 5. GLOBAL BUTTON DESIGN SYSTEM
+
+Use the supplied reference image:
+
+07_button_style_guide(1).png
+
+Create a centralized, reusable button system.
+
+Do not style each button independently.
+
+## 5.1 Primary Button
+
+Example:
+"Shop Now →"
+
+Appearance:
+- Deep espresso-brown background.
+- White or warm ivory text.
+- Subtle border.
+- Moderate corner radius.
+- Comfortable horizontal padding.
+- Manrope SemiBold.
+
+Used for:
+- Shop Now.
+- Checkout.
+- Continue to Payment.
+- Sign In.
+- Create Account.
+- Track Order.
+- Primary hero CTA.
+
+## 5.2 Secondary Button
+
+Example:
+"Explore Collection"
+
+Appearance:
+- Transparent or warm ivory background.
+- Espresso-brown text.
+- Thin champagne-gold or warm beige border.
+- Manrope SemiBold.
+
+Used for:
+- Explore Collection.
+- Discover Our Story.
+- Continue Shopping.
+- View Details.
+
+## 5.3 Action Button
+
+Example:
+"Add to Cart"
+
+Appearance:
+- Soft beige background.
+- Espresso text.
+- Shopping bag/cart icon.
+- Restrained interaction.
+
+Use in product cards and product details where appropriate.
+
+## 5.4 Icon Buttons
+
+Create consistent circular icon buttons for:
+
+- Wishlist.
+- Account.
+- Search, where already supported.
+
+Use thin neutral borders and clear hover/focus states.
+
+## 5.5 Button interaction states
+
+Implement:
+
+Default:
+- Deep espresso background for primary buttons.
+
+Hover:
+- Champagne or refined warm-gold background.
+- Smooth text color transition.
+- Subtle visual emphasis.
+
+Active:
+- Slightly deeper espresso appearance.
+
+Disabled:
+- Muted beige/grey appearance.
+- Reduced emphasis.
+- Disabled cursor and accessibility state.
+
+Loading:
+- Clear loading state.
+- Prevent duplicate submissions.
+
+Use shared Button components and variants.
+
+All CTA labels and click behavior must remain accurate.
+
+---
+
+# 6. HOMEPAGE AND HERO SECTION REDESIGN
+
+Use the supplied reference image:
+
+01_home_landing_page(1).png
+
+Recreate the overall visual composition while using the RS Necklace & Jewellery branding and existing product data.
+
+## 6.1 Homepage hero
+
+Design a premium full-width editorial hero section.
+
+Desktop composition:
+
+LEFT:
+- Large model photograph wearing the featured necklace.
+- Natural skin texture.
+- Accurate crystal and jewellery details.
+- Elegant lighting.
+- Balanced cropping.
+
+RIGHT:
+- Small editorial label such as "NEW COLLECTION".
+- Large Cormorant Garamond headline.
+- Short description in Manrope.
+- Two CTA buttons.
+
+Suggested content:
+
+Eyebrow:
+NEW COLLECTION
+
+Headline:
+"Elegance in Every Detail."
+
+Description:
+"Discover thoughtfully designed jewellery that celebrates timeless beauty and everyday elegance."
+
+Primary CTA:
+"Shop Now →"
+
+Secondary CTA:
+"Explore Collection"
+
+The text should remain editable from the existing content configuration.
+
+Use real brand and product photography wherever available.
+
+Do not use an unrelated image or alter actual jewellery details.
+
+## 6.2 Hero image carousel
+
+If the existing homepage already supports multiple hero banners, preserve its implementation and restyle it.
+
+Support:
+- Previous/next controls where appropriate.
+- Minimal pagination dots.
+- Smooth image transitions.
+- Responsive image crops.
+- Functional CTA destinations.
+
+Do not invent additional slides without corresponding approved images.
+
+Avoid rapid autoplay.
+
+## 6.3 Trust and benefits strip
+
+Directly below the hero, create a four-column benefits row inspired by the reference.
+
+Potential items:
+
+1. Premium Quality.
+2. Free Shipping.
+3. Easy Returns.
+4. Secure Checkout.
+
+Each item should include:
+- Minimal line icon.
+- Short title.
+- Small supporting line.
+
+IMPORTANT:
+
+Display only benefits that correspond to actual business policies.
+
+For example, do not claim free shipping above a particular amount unless the backend or store configuration confirms that threshold.
+
+Do not invent return periods or security certifications.
+
+On mobile, stack or horizontally arrange these items without creating overflow.
+
+## 6.4 Our Collections
+
+Create a section titled:
+
+"Our Collections"
+
+Supporting text:
+
+"Curated jewellery for every occasion."
+
+Use a balanced grid of product-category cards.
+
+Possible categories:
+- Necklaces.
+- Earrings.
+- Bracelets.
+- Rings.
+- Watches, only if actually available.
+
+Each card should have:
+- Premium product/category photograph.
+- Category name.
+- Functional navigation to the correct category.
+
+Desktop:
+Approximately five cards in one row when screen width allows.
+
+Tablet:
+Two or three columns.
+
+Mobile:
+Two columns or a suitable swipe slider.
+
+Use consistent image aspect ratios.
+
+## 6.5 Featured collection banner
+
+Create an editorial wide promotional banner inspired by the Bridal Collection reference.
+
+Possible content:
+
+"The Bridal Collection"
+
+Supporting copy:
+"Timeless pieces for your most special moments."
+
+CTA:
+"Explore Now →"
+
+Use actual bridal product photography if available.
+
+Keep the composition photographic and elegant, with text placed in a visually balanced area.
+
+Ensure the text remains readable across different screen sizes.
+
+## 6.6 Bestsellers
+
+Create a bestselling product section.
+
+Heading:
+"Bestsellers"
+
+Supporting text:
+"Our Most Loved Pieces."
+
+Use the existing ProductCard component, updated to the new design system.
+
+Each card must include:
+
+- Product image.
+- Product name.
+- Current price.
+- Original price if applicable.
+- Genuine discount badge when applicable.
+- Wishlist icon.
+- Product link.
+
+Display real products sorted using the existing bestseller or sales-ranking logic.
+
+Do not invent bestseller status or sale prices.
+
+Use a responsive grid or existing Swiper integration.
+
+## 6.7 Preserve existing homepage sections
+
+Keep the already implemented:
+- Visual Excellence.
+- Founder Story.
+- Interactive Crystal Viewer.
+- Customer Reviews.
+- Testimonials.
+- Related collections and promotional content.
+
+Redesign their appearance to match the new system without deleting their functionality.
+
+---
+
+# 7. COLLECTION PAGE REDESIGN
+
+Use the supplied reference:
+
+03_collection_page(1).png
+
+Create a visually rich collection landing page.
+
+## 7.1 Page introduction
+
+Heading:
+"Collections"
+
+Description:
+"Discover our exclusive jewellery collections."
+
+Use Cormorant Garamond for the title.
+
+Use Manrope for supporting text.
+
+## 7.2 Collection grid
+
+Create a premium image-led grid.
+
+Possible collections:
+
+- Bridal Collection.
+- Everyday Collection.
+- Minimal Collection.
+- Luxury Collection.
+
+Only show collections available in the actual database.
+
+Each collection card should include:
+
+- Large collection photograph.
+- Collection name.
+- Subtle directional arrow.
+- Functional navigation link.
+
+## 7.3 Desktop layout
+
+Use a two-column grid.
+
+Each card should:
+- Have a consistent aspect ratio.
+- Use an appropriate image crop.
+- Have subtle rounded corners.
+- Display text in a suitable overlay or reserved image area.
+
+## 7.4 Interaction
+
+On hover:
+- Slightly zoom the collection photograph.
+- Reveal a subtle champagne-gold accent.
+- Move the directional arrow gently.
+- Preserve text readability.
+
+On mobile:
+- No hover-dependent functionality.
+- Entire card should be touch-accessible.
+
+---
+
+# 8. SHOP PAGE / PRODUCT LISTING REDESIGN
+
+Use the supplied reference:
+
+04_shop_page(1).png
+
+Create a clean product discovery experience.
+
+## 8.1 Shop page header
+
+Heading:
+"Shop All"
+
+Supporting metadata:
+Actual total number of available products.
+
+Include:
+- Search functionality if available.
+- Sort control.
+- Optional selected-filter summary.
+
+Never display a hardcoded or fabricated product count.
+
+## 8.2 Filter sidebar
+
+Create a desktop filter sidebar.
+
+Required filter groups where corresponding data exists:
+
+### Categories
+- Necklaces.
+- Earrings.
+- Bracelets.
+- Rings.
+- Watches.
+
+Load actual available categories from the existing database.
+
+### Price
+
+Create a responsive dual-ended price range slider.
+
+Display the selected minimum and maximum price.
+
+Use actual product prices and store currency.
+
+### Material
+
+Possible options:
+- Gold.
+- Silver.
+- Rose Gold.
+- Platinum.
+
+Only display materials supported by actual product data.
+
+### Rating
+
+Allow customers to filter based on genuine review ratings.
+
+Do not create ratings for products without actual customer feedback.
+
+## 8.3 Shop toolbar
+
+Include:
+
+- Page title.
+- Product count.
+- Sort dropdown.
+
+Sorting options:
+- Popularity, when supported.
+- Price: Low to High.
+- Price: High to Low.
+- Newest.
+- Highest Rated, when genuine review data exists.
+
+## 8.4 Product grid
+
+Use the existing ProductCard component.
+
+Display:
+- Product photograph.
+- Product name.
+- Price.
+- Discount, when applicable.
+- Wishlist action.
+- Quick product navigation.
+
+Maintain consistent card ratios and image treatments.
+
+## 8.5 Mobile shop page
+
+On mobile:
+- Replace the desktop sidebar with a Filter button.
+- Open filters in an accessible drawer or full-screen panel.
+- Include Apply Filters and Clear All actions.
+- Preserve selected filters.
+- Keep sorting easily accessible.
+- Prevent horizontal overflow.
+
+Implement filtering through existing API or data-layer functionality rather than creating a separate hardcoded filtering system.
+
+## 8.6 Pagination
+
+Use the existing pagination mechanism or implement an efficient backend-supported pagination solution.
+
+Avoid loading the entire product database at once.
+
+---
+
+# 9. PRODUCT DETAIL PAGE REDESIGN
+
+Preserve the complete functionality introduced in the previous product detail page phase.
+
+Update only its visual presentation.
+
+Maintain:
+
+- Product image gallery.
+- Product title.
+- Category.
+- Actual pricing.
+- Variants.
+- Quantity selector.
+- Add to Cart.
+- Product specifications.
+- Product descriptions.
+- Shipping information.
+- Related products.
+- Reviews.
+- 360-degree crystal viewer.
+- Crystal clarity inspection.
+- Closure and craftsmanship views.
+
+Use the new typography and button system.
+
+Make the primary purchase controls prominent but tasteful.
+
+Ensure the product page works consistently across desktop and mobile.
+
+Do not recreate the backend product model.
+
+Do not hardcode product prices or specifications.
+
+---
+
+# 10. DEDICATED ACCOUNT PAGE REDESIGN
+
+Create a premium customer account experience.
+
+The account icon in the header should navigate to the existing authentication or account route.
+
+Preserve the existing Phase 6 authentication architecture.
+
+Do not introduce a second authentication system.
+
+## 10.1 Guest account state
+
+When the visitor is not authenticated, display:
+
+- Brand logo.
+- Welcome heading.
+- Sign In form.
+- Create Account link.
+- Forgot Password link.
+- Google Sign-In, if configured.
+- Appropriate validation feedback.
+
+Use the existing authentication endpoints.
+
+Do not expose authentication secrets in frontend code.
+
+## 10.2 Authenticated account dashboard
+
+When the customer is logged in, display:
+
+- Customer greeting.
+- Profile information.
+- Account navigation.
+- Recent orders.
+- Saved addresses.
+- Wishlist access.
+- Account security.
+- Logout.
+
+Suggested account navigation:
+
+- Dashboard.
+- My Orders.
+- My Addresses.
+- Profile Details.
+- Wishlist.
+- Security Settings.
+- Sign Out.
+
+Use a sidebar layout on desktop.
+
+On mobile, use a compact stacked or tab-based layout.
+
+## 10.3 Customer profile
+
+Display editable information:
+
+- Name.
+- Email.
+- Phone number.
+- Profile image where supported.
+
+Use backend validation.
+
+Show success and error states.
+
+Do not display or invent customer information.
+
+## 10.4 My Orders
+
+Display actual customer orders.
+
+Each order should include:
+
+- Order number.
+- Order date.
+- Product thumbnail.
+- Product name.
+- Total amount.
+- Order status.
+- View Order link.
+- Track Order link where supported.
+
+Use clear visual status labels for:
+- Processing.
+- Confirmed.
+- Shipped.
+- Delivered.
+- Cancelled.
+
+Use actual backend order statuses.
+
+## 10.5 Account security
+
+Provide:
+- Change password.
+- Active sessions where supported.
+- Security settings.
+- Logout from current device.
+- Logout from other devices where supported.
+
+Preserve OAuth, cookie, session, and JWT functionality.
+
+---
+
+# 11. WISHLIST PAGE REDESIGN
+
+Create a dedicated wishlist page.
+
+Route:
+ /wishlist
+
+The wishlist heart icon in the header must navigate to this page.
+
+Display:
+
+Heading:
+"My Wishlist"
+
+Supporting text:
+"Your favourite pieces, all in one place."
+
+## 11.1 Wishlist product cards
+
+Each saved item must contain:
+
+- Product image.
+- Product name.
+- Product variant where relevant.
+- Actual price.
+- Availability status.
+- Remove-from-wishlist button.
+- Add to Cart button.
+
+Use the existing ProductCard design language while providing wishlist-specific actions.
+
+## 11.2 Interactions
+
+- Add or remove products.
+- Update the header wishlist count.
+- Add available products to the existing cart.
+- Handle unavailable products clearly.
+- Preserve saved items according to the existing authenticated or guest wishlist architecture.
+
+Do not implement a separate wishlist data store if the application already has one.
+
+## 11.3 Empty wishlist
+
+Display an elegant empty state.
+
+Heading:
+"Your Wishlist Is Waiting."
+
+Supporting description:
+"Save the pieces you love and discover your favourites again whenever you return."
+
+CTA:
+"Explore Collection"
+
+Use the existing collection route.
+
+---
+
+# 12. SHOPPING CART PAGE REDESIGN
+
+Create a refined shopping cart interface consistent with the reference button system.
+
+Route:
+ /cart
+
+Also update the existing cart drawer if available.
+
+## 12.1 Cart item layout
+
+Each cart item should display:
+
+- Product image.
+- Product name.
+- Selected variant.
+- Unit price.
+- Quantity control.
+- Line total.
+- Remove action.
+
+Use clean product rows and subtle separators.
+
+Avoid excessively large cards.
+
+## 12.2 Order summary
+
+Display:
+
+- Subtotal.
+- Valid discount.
+- Shipping.
+- Applicable taxes.
+- Final amount.
+
+Use actual data and backend calculations.
+
+Do not invent:
+- Shipping charges.
+- Tax rates.
+- Discount amounts.
+- Free shipping thresholds.
+
+## 12.3 Cart actions
+
+Include:
+
+- Continue Shopping.
+- Proceed to Checkout.
+
+Use the centralized button system.
+
+Keep the primary checkout action visually prominent.
+
+## 12.4 Cart empty state
+
+Heading:
+"Your Shopping Bag Is Empty."
+
+Description:
+"Explore our collections and find something beautiful."
+
+CTA:
+"Shop Now"
+
+## 12.5 Cart icon
+
+Display a live quantity badge.
+
+Update immediately after:
+- Adding an item.
+- Removing an item.
+- Changing the quantity.
+- Clearing the cart.
+
+Preserve the existing cart context and persistence logic.
+
+---
+
+# 13. ORDER TRACKING PAGE REDESIGN
+
+Use the supplied reference:
+
+05_order_tracking_page(1).png
+
+Preserve the existing order-tracking route even though Order Tracking will not be added as a fifth primary navigation link.
+
+Make the page accessible through the account's My Orders section and customer-support/footer links.
+
+## 13.1 Page heading
+
+Heading:
+"Track Your Order"
+
+Supporting description:
+"Enter your order details to get the latest delivery updates."
+
+## 13.2 Tracking form
+
+Include:
+- Order ID field.
+- Track Order button.
+
+Where required, verify customer ownership using the existing authenticated account or an appropriate verified-contact process.
+
+Do not expose private order information based on a guessable order ID alone.
+
+## 13.3 Tracking timeline
+
+Create a premium horizontal desktop timeline with five stages:
+
+1. Order Placed.
+2. Processing.
+3. Shipped.
+4. Out for Delivery.
+5. Delivered.
+
+Each stage should contain:
+- Appropriate icon.
+- Label.
+- Actual status.
+- Verified timestamp, when available.
+
+Use champagne-gold for completed or active stages.
+
+Use muted beige/grey for pending stages.
+
+On mobile, convert the timeline into a vertical progress layout.
+
+The status must come from actual order and shipping records.
+
+Never fabricate shipment milestones or timestamps.
+
+Handle cancelled, returned, delayed, and unavailable orders with appropriate states.
+
+---
+
+# 14. CHECKOUT PAGE VISUAL REDESIGN
+
+Preserve the existing Phase 5 checkout system.
+
+Update its UI to match the new design.
+
+Maintain:
+
+- Contact information.
+- Delivery address.
+- Shipping method.
+- Payment method.
+- Order summary.
+- Final order review.
+- Secure payment integration.
+
+Use the new primary and secondary button styles.
+
+Use clear form validation and premium form controls.
+
+Do not alter server-side payment verification or order creation logic.
+
+Ensure the checkout remains responsive and simple.
+
+---
+
+# 15. GLOBAL FOOTER REDESIGN
+
+Create a footer consistent with the new visual system.
+
+Include:
+
+### Brand
+- RS Necklace & Jewellery logo.
+- Short brand description.
+- Social media links.
+
+### Navigation
+- Home.
+- Shop.
+- Collection.
+- About.
+
+### Customer Support
+- Contact Us.
+- FAQs.
+- Order Tracking.
+- Shipping.
+- Returns and Exchanges.
+
+### Customer Account
+- My Account.
+- My Orders.
+- Wishlist.
+
+### Newsletter
+- Email input.
+- Subscribe button.
+- Clear privacy messaging.
+
+Use existing business details and URLs.
+
+Do not invent social media accounts or contact details.
+
+Add a subtle copyright and policy bar.
+
+---
+
+# 16. GLOBAL UI COMPONENT SYSTEM
+
+Create a reusable design system that supports the entire website.
+
+Suggested components:
+
+- GlobalHeader.
+- GlobalFooter.
+- PrimaryButton.
+- SecondaryButton.
+- ActionButton.
+- IconButton.
+- ProductCard.
+- CollectionCard.
+- PriceDisplay.
+- WishlistButton.
+- CartBadge.
+- FormInput.
+- SelectInput.
+- RangeSlider.
+- RatingDisplay.
+- ProductImage.
+- EmptyState.
+- LoadingState.
+- ErrorState.
+- StatusBadge.
+- Breadcrumb.
+- Modal.
+- Drawer.
+- Pagination.
+
+Use centralized design tokens for:
+
+- Colors.
+- Fonts.
+- Typography sizes.
+- Font weights.
+- Spacing.
+- Border radii.
+- Shadows.
+- Breakpoints.
+- Transitions.
+
+Avoid implementing the same button, product card, form style, or icon control repeatedly across different pages.
+
+All shared components must visually match the updated reference system.
+
+---
+
+# 17. EXISTING ANIMATION AND INTERACTION PRESERVATION
+
+The existing project may already have:
+
+- GSAP.
+- ScrollTrigger.
+- Three.js.
+- Swiper.js.
+- Product sliders.
+- 360-degree crystal viewers.
+- Navigation animations.
+- Entrance animations.
+- Customer review sliders.
+
+Preserve these working integrations.
+
+Update their visual appearance where appropriate, but do not rebuild their core functionality without a demonstrated technical reason.
+
+Ensure animations remain compatible with the new UI.
+
+Do not introduce excessive motion.
+
+Keep all interactions responsive and accessible.
+
+---
+
+# 18. RESPONSIVE DESIGN REQUIREMENTS
+
+The entire website must be designed and tested across:
+
+Desktop:
+- 1440px and larger.
+- 1280px.
+- 1024px.
+
+Tablet:
+- 768px.
+- 820px.
+
+Mobile:
+- 430px.
+- 390px.
+- 375px.
+- 360px.
+
+All pages must support responsive layouts.
+
+Requirements:
+
+- No horizontal overflow.
+- Correct image cropping.
+- Balanced typography.
+- Accessible touch targets.
+- Consistent section spacing.
+- Responsive grids.
+- Mobile-friendly drawers and menus.
+- Readable prices and product specifications.
+- No content overlapping sticky controls.
+
+Do not simply shrink the desktop design.
+
+Use appropriately adapted mobile compositions.
+
+---
+
+# 19. PERFORMANCE AND ACCESSIBILITY
+
+Preserve or improve existing website performance.
+
+Requirements:
+
+- Local font loading with appropriate font-display behavior.
+- Avoid unnecessary duplicate font files.
+- Optimize image delivery.
+- Lazy-load below-the-fold images.
+- Prioritize the hero image.
+- Define image dimensions.
+- Avoid cumulative layout shifts.
+- Prevent unnecessary React re-renders.
+- Preserve existing pagination.
+- Optimize product image loading.
+- Avoid blocking UI while animations initialize.
+
+Accessibility:
+
+- Semantic HTML.
+- Accessible icon labels.
+- Keyboard navigation.
+- Visible focus indicators.
+- Correct form labels.
+- Screen-reader-friendly feedback.
+- Sufficient contrast.
+- Reduced-motion support.
+- Accessible dropdowns and drawers.
+
+---
+
+# 20. IMPLEMENTATION SEQUENCE
+
+Do not change the entire application randomly.
+
+Work through the redesign in controlled stages.
+
+### STAGE 1: CODEBASE AUDIT
+
+Inspect current routes, components, database connections, shared styling, font files, and integrations.
+
+Prepare a map of existing components and their destinations.
+
+### STAGE 2: GLOBAL DESIGN SYSTEM
+
+Install and register the supplied Manrope and Cormorant Garamond fonts.
+
+Establish color tokens, typography, spacing, buttons, borders, and component styles.
+
+### STAGE 3: GLOBAL HEADER AND BUTTONS
+
+Redesign:
+- Header.
+- Navigation.
+- Utility icons.
+- Active states.
+- Mobile menu.
+- Button system.
+
+### STAGE 4: HOMEPAGE
+
+Redesign:
+- Hero.
+- Trust strip.
+- Collections.
+- Promotional banner.
+- Bestsellers.
+- Remaining existing homepage sections.
+
+### STAGE 5: COLLECTION AND SHOP
+
+Redesign:
+- Collection page.
+- Shop toolbar.
+- Filter sidebar.
+- Product grid.
+- Sorting.
+- Responsive filtering.
+
+### STAGE 6: PRODUCT DETAILS
+
+Restyle existing product detail pages without removing:
+- Product gallery.
+- 360-degree viewer.
+- Product specifications.
+- Add to Cart.
+- Customer reviews.
+
+### STAGE 7: CUSTOMER ACCOUNT AND COMMERCE
+
+Redesign:
+- Sign In.
+- Registration.
+- Account dashboard.
+- My Orders.
+- Profile.
+- Wishlist.
+- Cart.
+- Checkout.
+
+### STAGE 8: ORDER TRACKING AND FOOTER
+
+Redesign the order tracking interface and global footer.
+
+### STAGE 9: REGRESSION TESTING
+
+Test every page and interaction.
+
+Verify that previous functionality has not been lost.
+
+Do not mark a stage complete merely because its appearance has changed.
+
+---
+
+# 21. FINAL ACCEPTANCE CHECKLIST
+
+### Typography
+[ ] Manrope is correctly applied to body and interface typography.
+
+[ ] Cormorant Garamond is correctly applied to editorial headings.
+
+[ ] Local font files are used.
+
+[ ] No unwanted AURIA font declarations remain in active styling.
+
+[ ] Typography hierarchy is consistent.
+
+### Header and buttons
+[ ] Logo remains RS Necklace & Jewellery.
+
+[ ] Exactly four primary links exist.
+
+[ ] Account, Wishlist and Cart utilities function.
+
+[ ] Active link indication works.
+
+[ ] Shared button variants are consistent.
+
+### Homepage
+[ ] Hero composition matches the new reference direction.
+
+[ ] Hero image and CTA buttons work.
+
+[ ] Trust strip displays valid business information.
+
+[ ] Collection cards link correctly.
+
+[ ] Promotional banner works.
+
+[ ] Bestselling products come from actual data.
+
+### Collection and shop
+[ ] Collection grid works.
+
+[ ] Product categories are accurate.
+
+[ ] Filters work.
+
+[ ] Price range works.
+
+[ ] Sorting works.
+
+[ ] Wishlist actions work.
+
+[ ] Product navigation works.
+
+### Account
+[ ] Sign In works.
+
+[ ] Registration works.
+
+[ ] Google Sign-In continues to work where configured.
+
+[ ] Customer profile loads actual information.
+
+[ ] My Orders displays correct customer orders.
+
+[ ] Security controls remain functional.
+
+### Wishlist
+[ ] Saved products load correctly.
+
+[ ] Add/remove actions work.
+
+[ ] Counts update correctly.
+
+[ ] Add to Cart works.
+
+### Cart and checkout
+[ ] Cart items are accurate.
+
+[ ] Quantity selection works.
+
+[ ] Prices and totals are correct.
+
+[ ] Coupons remain functional.
+
+[ ] Checkout works.
+
+[ ] Payment verification is unchanged.
+
+### Order tracking
+[ ] Order ownership is verified.
+
+[ ] Actual order statuses display.
+
+[ ] Timeline is responsive.
+
+### Global
+[ ] Footer links work.
+
+[ ] Existing 3D viewer works.
+
+[ ] Existing GSAP animations work.
+
+[ ] Existing Swiper sliders work.
+
+[ ] Customer reviews remain functional.
+
+[ ] All breakpoints are tested.
+
+[ ] No critical console errors occur.
+
+[ ] No unnecessary existing functionality has been removed.
+
+---
+
+# FINAL EXPECTATION
+
+Transform RS Necklace & Jewellery into a cohesive, elegant, premium jewellery e-commerce platform based on the six supplied visual references.
+
+The final website must combine:
+
+- Manrope and Cormorant Garamond typography.
+- Warm ivory and cream surfaces.
+- Espresso-brown primary buttons.
+- Champagne-gold accents.
+- Refined global navigation.
+- Editorial hero photography.
+- Premium collection presentation.
+- Structured product discovery.
+- Elegant account and customer experiences.
+- Professional shopping cart and checkout interfaces.
+- Trustworthy order tracking.
+
+Every page must look like it belongs to the same brand.
+
+The result must not look like several independently designed templates joined together.
+
+**The ultimate objective is a complete, visually consistent, professional jewellery storefront that retains all existing technical functionality while delivering the new luxury design system across the entire customer journey.**

@@ -1,0 +1,336 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("../assets/fonts/CormorantGaramond-VariableFont_wght.ttf") format("truetype");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("../assets/fonts/CormorantGaramond-Italic-VariableFont_wght.ttf") format("truetype");
+  font-weight: 300 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@theme {
+  /* Typography Families: Local Cormorant Garamond (display) + Bundled Manrope (UI/body) */
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-signature: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+
+  /* Luxury Editorial Palette Tokens */
+  --color-ivory: #FBF8F4;
+  --color-beige: #F5EEE6;
+  --color-card-soft: #F0E6DC;
+  --color-muted-surface: #F8F3ED;
+  --color-charcoal: #292019;
+  --color-taupe: #78695D;
+  --color-espresso: #402309;
+  --color-espresso-deep: #2C1706;
+  --color-bronze: #A96C20;
+  --color-champagne: #C49A55;
+  --color-champagne-soft: #D7B47B;
+  --color-sand: #E6DCD1;
+  --color-disabled-surface: #CFC8C0;
+}
+
+:root {
+  --font-display: var(--font-serif);
+  --font-body: var(--font-sans);
+  --font-nav: var(--font-body);
+
+  --bg-primary: #FBF8F4;
+  --bg-secondary: #F5EEE6;
+  --bg-card-soft: #F0E6DC;
+  --bg-muted: #F8F3ED;
+  --text-primary: #292019;
+  --text-secondary: #78695D;
+  --btn-primary: #402309;
+  --btn-primary-hover: #A96C20;
+  --btn-primary-active: #2C1706;
+  --nav-accent: #C49A55;
+  --gold-soft: #D7B47B;
+  --border-hairline: #E6DCD1;
+
+  --font-weight-regular: 400;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Centralized responsive typography scale */
+  --type-hero-size: clamp(2.25rem, 4.8vw, 4.5rem);
+  --type-page-size: clamp(1.875rem, 3vw, 2.875rem);
+  --type-section-size: clamp(1.625rem, 2.5vw, 2.375rem);
+  --type-subsection-size: clamp(1.25rem, 1.75vw, 1.6875rem);
+  --type-card-title-size: clamp(1.1875rem, 1.35vw, 1.375rem);
+  --type-body-size: clamp(0.9375rem, 1vw, 1.03125rem);
+  --type-price-size: clamp(0.9375rem, 1.1vw, 1.0625rem);
+  --type-nav-size: clamp(0.875rem, 0.94vw, 0.9375rem);
+  --type-label-size: clamp(0.6875rem, 0.78vw, 0.8125rem);
+
+  --radius-btn: 8px;
+  --radius-card: 14px;
+  --radius-banner: 18px;
+
+  --swiper-theme-color: #C49A55;
+  --swiper-pagination-color: #C49A55;
+  --swiper-pagination-bullet-inactive-color: #78695D;
+  --swiper-pagination-bullet-inactive-opacity: 0.35;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: var(--font-weight-regular);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: var(--type-body-size);
+    font-weight: var(--font-weight-regular);
+    line-height: 1.68;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-semibold);
+    text-wrap: balance;
+  }
+
+  button,
+  input,
+  select,
+  textarea,
+  label {
+    font-family: var(--font-body);
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    outline-color: #C49A55;
+  }
+}
+
+/* Luxury Navigation Bar Interactions */
+.nav-link-luxury {
+  position: relative;
+  font-family: var(--font-nav);
+  font-weight: var(--font-weight-semibold);
+  color: rgba(41, 32, 25, 0.88);
+  transition: color 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-link-underline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  height: 1.5px;
+  background-color: var(--nav-accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-link-luxury:hover {
+    color: var(--btn-primary);
+  }
+
+  .nav-link-luxury:hover .nav-link-underline {
+    transform: scaleX(1);
+  }
+
+  .header-utility-btn:hover {
+    color: var(--nav-accent);
+  }
+}
+
+.nav-link-luxury:focus-visible,
+.nav-link-luxury[data-active="true"] {
+  color: var(--btn-primary);
+}
+
+.nav-link-luxury:focus-visible .nav-link-underline,
+.nav-link-luxury[data-active="true"] .nav-link-underline {
+  transform: scaleX(1);
+}
+
+.header-utility-btn {
+  transition:
+    color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.header-utility-btn:focus-visible {
+  color: var(--nav-accent);
+}
+
+/* Luxury Product Card, Collection Card & Button Micro-Interactions (strictly hover-capable devices) */
+.product-card-frame {
+  transition:
+    border-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.product-card-primary {
+  transition:
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.product-card-secondary {
+  opacity: 0;
+  transform: scale(1.015);
+  transition:
+    opacity 400ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.product-card-hint {
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.collection-card-img {
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.collection-card-arrow {
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.study-card-frame {
+  transition: border-color 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.study-card-img {
+  transform: scale(1.18);
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-luxury:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+
+  .product-card:hover .product-card-frame {
+    border-color: rgba(196, 154, 85, 0.72);
+    box-shadow: 0 18px 34px -22px rgba(41, 32, 25, 0.24);
+  }
+
+  .product-card:hover .product-card-primary {
+    transform: scale(1.03);
+  }
+
+  .product-card:hover .product-card-secondary {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+
+  .product-card:hover .product-card-hint {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .collection-card:hover .collection-card-img {
+    transform: scale(1.045);
+  }
+
+  .collection-card:hover .collection-card-arrow {
+    transform: translateX(5px);
+  }
+
+  .study-card:hover .study-card-frame {
+    border-color: rgba(196, 154, 85, 0.75);
+  }
+
+  .study-card:hover .study-card-img {
+    transform: scale(1.22);
+  }
+}
+
+/* Dual-range price slider styling (Shop Page) */
+.range-slider-input {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  pointer-events: none;
+}
+
+.range-slider-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: auto;
+  height: 16px;
+  width: 16px;
+  border-radius: 9999px;
+  background: #A96C20;
+  border: 2px solid #FBF8F4;
+  box-shadow: 0 2px 6px rgba(41, 32, 25, 0.25);
+  cursor: pointer;
+}
+
+.range-slider-input::-moz-range-thumb {
+  pointer-events: auto;
+  height: 16px;
+  width: 16px;
+  border-radius: 9999px;
+  background: #A96C20;
+  border: 2px solid #FBF8F4;
+  box-shadow: 0 2px 6px rgba(41, 32, 25, 0.25);
+  cursor: pointer;
+}
+
+/* Lenis Smooth Scroll Compatibility */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

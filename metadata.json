@@ -1,0 +1,6 @@
+{
+  "name": "Shree Radheshyam Crystal Jewelry",
+  "description": "Minimalist luxury storefront foundation showcasing handcrafted crystal jewelry collections with editorial photography and refined typography.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
